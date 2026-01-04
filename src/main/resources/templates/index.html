@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Todo Application</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .form-container {
+            padding: 30px;
+            background: #f8f9fa;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: #333;
+            font-weight: 600;
+        }
+
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #218838;
+        }
+
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #c82333;
+        }
+
+        .btn-sm {
+            padding: 6px 12px;
+            font-size: 14px;
+        }
+
+        .todos-container {
+            padding: 30px;
+        }
+
+        .todo-item {
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 15px;
+            transition: all 0.3s;
+        }
+
+        .todo-item:hover {
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .todo-item.completed {
+            opacity: 0.7;
+            background: #f8f9fa;
+        }
+
+        .todo-item.completed .todo-title {
+            text-decoration: line-through;
+            color: #6c757d;
+        }
+
+        .todo-title {
+            font-size: 1.3em;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 8px;
+        }
+
+        .todo-description {
+            color: #666;
+            margin-bottom: 15px;
+            line-height: 1.5;
+        }
+
+        .todo-meta {
+            font-size: 0.85em;
+            color: #999;
+            margin-bottom: 15px;
+        }
+
+        .todo-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #999;
+        }
+
+        .empty-state h2 {
+            margin-bottom: 10px;
+            color: #666;
+        }
+
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📝 Todo Application</h1>
+            <p>Управляйте своими задачами</p>
+        </div>
+
+        <div class="form-container">
+            <form th:action="@{/add}" th:object="${todo}" method="post" th:if="${todo.id == null}">
+                <div class="form-group">
+                    <label for="title">Название задачи *</label>
+                    <input type="text" id="title" th:field="*{title}" required placeholder="Введите название задачи">
+                </div>
+                <div class="form-group">
+                    <label for="description">Описание</label>
+                    <textarea id="description" th:field="*{description}" placeholder="Введите описание задачи (необязательно)"></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary">Добавить задачу</button>
+            </form>
+
+            <form th:action="@{/update/{id}(id=${todo.id})}" th:object="${todo}" method="post" th:if="${todo.id != null}">
+                <div class="form-group">
+                    <label for="edit-title">Название задачи *</label>
+                    <input type="text" id="edit-title" th:field="*{title}" required>
+                </div>
+                <div class="form-group">
+                    <label for="edit-description">Описание</label>
+                    <textarea id="edit-description" th:field="*{description}"></textarea>
+                </div>
+                <div class="form-group">
+                    <label>
+                        <input type="checkbox" th:field="*{completed}"> Выполнено
+                    </label>
+                </div>
+                <button type="submit" class="btn btn-success">Сохранить изменения</button>
+                <a th:href="@{/}" class="btn btn-secondary">Отмена</a>
+            </form>
+        </div>
+
+        <div class="todos-container">
+            <h2 style="margin-bottom: 20px; color: #333;">Мои задачи</h2>
+            
+            <div th:if="${todos.isEmpty()}" class="empty-state">
+                <h2>Нет задач</h2>
+                <p>Добавьте свою первую задачу выше!</p>
+            </div>
+
+            <div th:each="todo : ${todos}" th:classappend="${todo.completed} ? 'completed' : ''" class="todo-item">
+                <div class="todo-title" th:text="${todo.title}">Название задачи</div>
+                <div class="todo-description" th:text="${todo.description ?: 'Нет описания'}">Описание</div>
+                <div class="todo-meta">
+                    Создано: <span th:text="${#temporals.format(todo.createdAt, 'dd.MM.yyyy HH:mm')}">Дата</span>
+                </div>
+                <div class="todo-actions">
+                    <a th:href="@{/toggle/{id}(id=${todo.id})}" class="btn btn-sm" 
+                       th:classappend="${todo.completed} ? 'btn-secondary' : 'btn-success'"
+                       th:text="${todo.completed} ? 'Отметить невыполненным' : 'Отметить выполненным'">
+                        Переключить
+                    </a>
+                    <a th:href="@{/edit/{id}(id=${todo.id})}" class="btn btn-sm btn-secondary">Редактировать</a>
+                    <a th:href="@{/delete/{id}(id=${todo.id})}" class="btn btn-sm btn-danger" 
+                       onclick="return confirm('Вы уверены, что хотите удалить эту задачу?')">Удалить</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
+
